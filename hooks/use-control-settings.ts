@@ -5,6 +5,7 @@ import { type ControlSettings, defaultControlSettings } from "@/lib/control-sche
 
 export function useControlSettings() {
   const [settings, setSettings] = useState<ControlSettings>(defaultControlSettings)
+  const [isLoaded, setIsLoaded] = useState(false)
 
   // Load settings from localStorage
   useEffect(() => {
@@ -17,6 +18,7 @@ export function useControlSettings() {
           console.warn("Failed to load control settings:", error)
         }
       }
+      setIsLoaded(true)
     }
   }, [])
 
@@ -29,5 +31,5 @@ export function useControlSettings() {
     }
   }
 
-  return { settings, updateSettings }
+  return { settings, updateSettings, isLoaded }
 }

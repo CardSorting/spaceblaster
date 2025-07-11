@@ -12,7 +12,7 @@ interface MenuScreenProps {
 
 export function MenuScreen({ highScore, onStartGame }: MenuScreenProps) {
   const [showControlSettings, setShowControlSettings] = useState(false)
-  const { settings, updateSettings } = useControlSettings()
+  const { settings, updateSettings, isLoaded } = useControlSettings()
 
   return (
     <div className="menu-screen">
@@ -45,12 +45,14 @@ export function MenuScreen({ highScore, onStartGame }: MenuScreenProps) {
           </div>
         )}
 
-        <div className="menu-screen__controls">
-          <div className="menu-screen__control-group">
-            <h3>Current Scheme</h3>
-            <p>{settings.scheme.charAt(0).toUpperCase() + settings.scheme.slice(1).replace("-", " ")}</p>
+        {isLoaded && (
+          <div className="menu-screen__controls">
+            <div className="menu-screen__control-group">
+              <h3>Current Scheme</h3>
+              <p>{settings.scheme.charAt(0).toUpperCase() + settings.scheme.slice(1).replace("-", " ")}</p>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {showControlSettings && (
