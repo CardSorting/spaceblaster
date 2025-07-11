@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { useVirtualJoystick } from "@/hooks/use-virtual-joystick"
 import { useHapticFeedback } from "@/hooks/use-haptic-feedback"
 
@@ -31,6 +31,7 @@ export function VirtualJoystick({
   const { lightTap } = useHapticFeedback()
   const { container: containerSize, knob: knobSize } = sizeMap[size]
   const maxDistance = (containerSize - knobSize) / 2
+  const elementRef = useRef<HTMLDivElement>(null)
 
   const { joystickState, joystickRef, handleStart, handleMove, handleEnd } = useVirtualJoystick({
     maxDistance,
@@ -43,26 +44,41 @@ export function VirtualJoystick({
     onMove(joystickState.deltaX, joystickState.deltaY, joystickState.force)
   }, [joystickState.deltaX, joystickState.deltaY, joystickState.force, onMove])
 
-  // Handle touch events
-  const handleTouchStart = (e: React.TouchEvent) => {
-    e.preventDefault()
-    const touch = e.touches[0]
-    handleStart(touch.clientX, touch.clientY)
-    lightTap(hapticEnabled)
-  }
+  // Set up non-passive touch event listeners
+  useEffect(() => {
+    const element = elementRef.current
+    if (!element) return
 
-  const handleTouchMove = (e: React.TouchEvent) => {
-    e.preventDefault()
-    if (e.touches.length > 0) {
+    const handleTouchStart = (e: TouchEvent) => {
+      e.preventDefault()
       const touch = e.touches[0]
-      handleMove(touch.clientX, touch.clientY)
+      handleStart(touch.clientX, touch.clientY)
+      lightTap(hapticEnabled)
     }
-  }
 
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    e.preventDefault()
-    handleEnd()
-  }
+    const handleTouchMove = (e: TouchEvent) => {
+      e.preventDefault()
+      if (e.touches.length > 0) {
+        const touch = e.touches[0]
+        handleMove(touch.clientX, touch.clientY)
+      }
+    }
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      e.preventDefault()
+      handleEnd()
+    }
+
+    element.addEventListener("touchstart", handleTouchStart, { passive: false })
+    element.addEventListener("touchmove", handleTouchMove, { passive: false })
+    element.addEventListener("touchend", handleTouchEnd, { passive: false })
+
+    return () => {
+      element.removeEventListener("touchstart", handleTouchStart)
+      element.removeEventListener("touchmove", handleTouchMove)
+      element.removeEventListener("touchend", handleTouchEnd)
+    }
+  }, [handleStart, handleMove, handleEnd, lightTap, hapticEnabled])
 
   // Handle mouse events for desktop testing
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -90,15 +106,15 @@ export function VirtualJoystick({
 
   return (
     <div
-      ref={joystickRef}
+      ref={(node) => {
+        joystickRef.current = node
+        elementRef.current = node
+      }}
       className={`virtual-joystick ${positionClasses[position]} ${className}`}
       style={{
         width: containerSize,
         height: containerSize,
       }}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
       onMouseDown={handleMouseDown}
     >
       {/* Joystick Base */}

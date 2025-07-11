@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState, useCallback } from "react"
+import { useState, useCallback, useEffect, useRef } from "react"
 import { useHapticFeedback } from "@/hooks/use-haptic-feedback"
 
 interface FireButtonProps {
@@ -32,6 +32,7 @@ export function FireButton({
   const { mediumTap } = useHapticFeedback()
   const [isPressed, setIsPressed] = useState(false)
   const [autoFireInterval, setAutoFireInterval] = useState<NodeJS.Timeout | null>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
 
   const buttonSize = sizeMap[size]
 
@@ -57,15 +58,31 @@ export function FireButton({
     }
   }, [autoFireInterval])
 
-  const handleTouchStart = (e: React.TouchEvent) => {
-    e.preventDefault()
-    startFiring()
-  }
+  // Set up non-passive touch event listeners
+  useEffect(() => {
+    const element = buttonRef.current
+    if (!element) return
 
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    e.preventDefault()
-    stopFiring()
-  }
+    const handleTouchStart = (e: TouchEvent) => {
+      e.preventDefault()
+      startFiring()
+    }
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      e.preventDefault()
+      stopFiring()
+    }
+
+    element.addEventListener("touchstart", handleTouchStart, { passive: false })
+    element.addEventListener("touchend", handleTouchEnd, { passive: false })
+    element.addEventListener("touchcancel", handleTouchEnd, { passive: false })
+
+    return () => {
+      element.removeEventListener("touchstart", handleTouchStart)
+      element.removeEventListener("touchend", handleTouchEnd)
+      element.removeEventListener("touchcancel", handleTouchEnd)
+    }
+  }, [startFiring, stopFiring])
 
   const handleMouseDown = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -86,14 +103,12 @@ export function FireButton({
 
   return (
     <button
+      ref={buttonRef}
       className={`fire-button ${positionClasses[position]} ${isPressed ? "fire-button--pressed" : ""} ${className}`}
       style={{
         width: buttonSize,
         height: buttonSize,
       }}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-      onTouchCancel={handleTouchEnd}
       onMouseDown={handleMouseDown}
       aria-label="Fire weapon"
     >
