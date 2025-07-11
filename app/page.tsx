@@ -30,6 +30,7 @@ export default function ArcadeGame() {
     gameState,
     score,
     highScore,
+    isStateLoaded,
     level,
     player,
     bullets,
@@ -476,7 +477,7 @@ export default function ArcadeGame() {
           )}
 
           {/* Menu Screen */}
-          {gameState === "menu" && <MenuScreen highScore={highScore} onStartGame={startGame} />}
+          {gameState === "menu" && isStateLoaded && <MenuScreen highScore={highScore} onStartGame={startGame} />}
 
           {/* Game Over Screen */}
           {gameState === "gameOver" && (

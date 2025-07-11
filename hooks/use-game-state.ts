@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback, useRef } from "react"
+import { useState, useCallback, useRef, useEffect } from "react"
 import { getGameConfig } from "@/lib/game-config"
 
 export interface GameObject {
@@ -39,12 +39,8 @@ export function useGameState() {
 
   const [gameState, setGameState] = useState<GameState["status"]>("menu")
   const [score, setScore] = useState(0)
-  const [highScore, setHighScore] = useState(() => {
-    if (typeof window !== "undefined") {
-      return Number.parseInt(localStorage.getItem("arcade-high-score") || "0")
-    }
-    return 0
-  })
+  const [highScore, setHighScore] = useState(0)
+  const [isStateLoaded, setIsStateLoaded] = useState(false)
   const [level, setLevel] = useState(1)
 
   const [player, setPlayer] = useState<Player>({
@@ -60,6 +56,16 @@ export function useGameState() {
   const bulletIdRef = useRef(0)
   const enemyIdRef = useRef(0)
   const lastEnemySpawnRef = useRef(0)
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const savedHighScore = localStorage.getItem("arcade-high-score")
+      if (savedHighScore) {
+        setHighScore(Number.parseInt(savedHighScore, 10))
+      }
+      setIsStateLoaded(true)
+    }
+  }, [])
 
   const updateHighScore = useCallback(
     (newScore: number) => {
@@ -111,6 +117,7 @@ export function useGameState() {
     gameState,
     score,
     highScore,
+    isStateLoaded,
     level,
     player,
     bullets,
