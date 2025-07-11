@@ -14,11 +14,12 @@ import { GestureControls } from "@/components/controls/gesture-controls"
 
 export default function ArcadeGame() {
   const gameAreaRef = useRef<HTMLDivElement>(null)
-  const animationFrameRef = useRef<number>()
+  const animationFrameRef = useRef<number>(0)
   const autoFireIntervalRef = useRef<NodeJS.Timeout | null>(null)
   const [keys, setKeys] = useState<{ [key: string]: boolean }>({})
   const [isMobile, setIsMobile] = useState(false)
   const [playerMovement, setPlayerMovement] = useState({ deltaX: 0, force: 0 })
+  const [stars, setStars] = useState<Array<{ left: string; top: string; animationDelay: string }>>([])
 
   const { settings } = useControlSettings()
 
@@ -408,7 +409,7 @@ export default function ArcadeGame() {
           )}
 
           {/* HUD */}
-          {gameState === "playing" && (
+          {(gameState === "playing" || gameState === "paused") && (
             <HUD
               score={score}
               lives={player.lives}
