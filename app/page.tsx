@@ -202,51 +202,64 @@ export default function ArcadeGame() {
         lastEnemySpawnRef.current = now
       }
 
-      // Check bullet-enemy collisions
+      // Check for all collisions
+      let scoreToAdd = 0
+      const enemiesToRemove = new Set<number>()
+      const bulletsToRemove = new Set<number>()
+
+      // Use the latest bullet and enemy states for collision detection
       setBullets((prevBullets) => {
-        const remainingBullets = [...prevBullets]
-
         setEnemies((prevEnemies) => {
-          const remainingEnemies = [...prevEnemies]
+          const currentBullets = prevBullets
+          const currentEnemies = prevEnemies
 
-          for (let i = remainingBullets.length - 1; i >= 0; i--) {
-            for (let j = remainingEnemies.length - 1; j >= 0; j--) {
-              if (checkCollision(remainingBullets[i], remainingEnemies[j])) {
-                const enemy = remainingEnemies[j]
+          // Check bullet-enemy collisions
+          for (const bullet of currentBullets) {
+            for (const enemy of currentEnemies) {
+              if (enemiesToRemove.has(enemy.id)) continue
+
+              if (checkCollision(bullet, enemy)) {
                 const points = config.enemies.types[enemy.type].points
-
-                setScore((prev) => prev + points)
-                remainingBullets.splice(i, 1)
-                remainingEnemies.splice(j, 1)
-                break
+                scoreToAdd += points
+                enemiesToRemove.add(enemy.id)
+                bulletsToRemove.add(bullet.id)
+                break // Next bullet
               }
             }
           }
 
-          return remainingEnemies
+          // Check player-enemy collisions
+          for (const enemy of currentEnemies) {
+            if (enemiesToRemove.has(enemy.id)) continue
+
+            if (checkCollision(player, enemy)) {
+              enemiesToRemove.add(enemy.id)
+              setPlayer((prev) => {
+                const newLives = prev.lives - 1
+                if (newLives <= 0) {
+                  gameOver()
+                }
+                return { ...prev, lives: newLives }
+              })
+            }
+          }
+
+          // Apply updates if there were any collisions
+          if (enemiesToRemove.size > 0 || bulletsToRemove.size > 0) {
+            if (scoreToAdd > 0 || enemiesToRemove.size > bulletsToRemove.size) {
+              soundEffects.playCollisionSound()
+            }
+            if (scoreToAdd > 0) {
+              setScore((prev) => prev + scoreToAdd)
+            }
+            // Return the updated list of enemies
+            return prevEnemies.filter((enemy) => !enemiesToRemove.has(enemy.id))
+          }
+          return prevEnemies
         })
 
-        return remainingBullets
-      })
-
-      // Check player-enemy collisions
-      setEnemies((prevEnemies) => {
-        const collidingEnemies = prevEnemies.filter((enemy) => checkCollision(player, enemy))
-
-        if (collidingEnemies.length > 0) {
-          soundEffects.playCollisionSound()
-          setPlayer((prev) => {
-            const newLives = prev.lives - 1
-            if (newLives <= 0) {
-              gameOver()
-            }
-            return { ...prev, lives: newLives }
-          })
-
-          return prevEnemies.filter((enemy) => !collidingEnemies.includes(enemy))
-        }
-
-        return prevEnemies
+        // Return the updated list of bullets
+        return prevBullets.filter((bullet) => !bulletsToRemove.has(bullet.id))
       })
 
       animationFrameRef.current = requestAnimationFrame(gameLoop)
@@ -273,6 +286,7 @@ export default function ArcadeGame() {
     setScore,
     gameOver,
     lastEnemySpawnRef,
+    soundEffects,
   ])
 
   // Keyboard controls
