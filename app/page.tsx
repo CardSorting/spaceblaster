@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react"
 import { useGameState } from "@/hooks/use-game-state"
 import { useControlSettings } from "@/hooks/use-control-settings"
+import { useSoundEffects } from "@/hooks/use-sound-effects"
 import { getGameConfig } from "@/lib/game-config"
 import { HUD } from "@/components/game-ui/hud"
 import { MenuScreen } from "@/components/game-ui/menu-screen"
@@ -18,10 +19,12 @@ export default function ArcadeGame() {
   const autoFireIntervalRef = useRef<NodeJS.Timeout | null>(null)
   const [keys, setKeys] = useState<{ [key: string]: boolean }>({})
   const [isMobile, setIsMobile] = useState(false)
+  const [isMuted, setIsMuted] = useState(false)
   const [playerMovement, setPlayerMovement] = useState({ deltaX: 0, force: 0 })
   const [stars, setStars] = useState<Array<{ left: string; top: string; animationDelay: string }>>([])
 
   const { settings } = useControlSettings()
+  const soundEffects = useSoundEffects()
 
   const {
     gameState,
@@ -107,7 +110,8 @@ export default function ArcadeGame() {
         speed: config.bullets.speed,
       },
     ])
-  }, [player.x, player.y, setBullets, bulletIdRef])
+    soundEffects.playFireSound()
+  }, [player.x, player.y, setBullets, bulletIdRef, soundEffects])
 
   // Auto-fire setup
   useEffect(() => {
@@ -139,6 +143,19 @@ export default function ArcadeGame() {
   const handleGestureMove = useCallback((deltaX: number) => {
     setPlayerMovement({ deltaX, force: Math.abs(deltaX) })
   }, [])
+
+  // Mute handler
+  const handleMute = useCallback(() => {
+    setIsMuted((prev) => {
+      const newMuted = !prev
+      if (newMuted) {
+        soundEffects.mute()
+      } else {
+        soundEffects.unmute()
+      }
+      return newMuted
+    })
+  }, [soundEffects])
 
   // Game loop
   useEffect(() => {
@@ -217,6 +234,7 @@ export default function ArcadeGame() {
         const collidingEnemies = prevEnemies.filter((enemy) => checkCollision(player, enemy))
 
         if (collidingEnemies.length > 0) {
+          soundEffects.playCollisionSound()
           setPlayer((prev) => {
             const newLives = prev.lives - 1
             if (newLives <= 0) {
@@ -279,6 +297,22 @@ export default function ArcadeGame() {
       window.removeEventListener("keyup", handleKeyUp)
     }
   }, [gameState, shoot, settings.autoFire])
+
+  // Theme music control based on game state
+  useEffect(() => {
+    if (gameState === "playing") {
+      soundEffects.playThemeMusic()
+    } else {
+      soundEffects.stopThemeMusic()
+    }
+  }, [gameState, soundEffects])
+
+  // Level progression sound
+  useEffect(() => {
+    if (level > 1) {
+      soundEffects.playPowerUpSound()
+    }
+  }, [level, soundEffects])
 
   const config = getGameConfig()
 
@@ -421,7 +455,9 @@ export default function ArcadeGame() {
               lives={player.lives}
               level={level}
               isPaused={gameState === "paused"}
+              isMuted={isMuted}
               onPause={pauseGame}
+              onMute={handleMute}
             />
           )}
 

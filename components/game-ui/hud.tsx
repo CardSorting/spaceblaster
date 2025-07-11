@@ -5,10 +5,12 @@ interface HUDProps {
   lives: number
   level: number
   isPaused: boolean
+  isMuted: boolean
   onPause: () => void
+  onMute: () => void
 }
 
-export function HUD({ score, lives, level, isPaused, onPause }: HUDProps) {
+export function HUD({ score, lives, level, isPaused, isMuted, onPause, onMute }: HUDProps) {
   return (
     <div className="hud">
       <div className="hud__top">
@@ -19,6 +21,10 @@ export function HUD({ score, lives, level, isPaused, onPause }: HUDProps) {
 
         <button className="hud__pause-btn" onClick={onPause} aria-label={isPaused ? "Resume game" : "Pause game"}>
           {isPaused ? "▶" : "⏸"}
+        </button>
+
+        <button className="hud__mute-btn" onClick={onMute} aria-label={isMuted ? "Unmute audio" : "Mute audio"}>
+          {isMuted ? "🔇" : "🔊"}
         </button>
 
         <div className="hud__level">
