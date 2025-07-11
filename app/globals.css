@@ -80,14 +80,18 @@ body {
 /* Game wrapper for proper control positioning */
 .game-wrapper {
   @apply relative;
-  /* Add padding to accommodate controls */
-  padding: 0 120px 120px 120px;
+  /* Add padding to accommodate controls with better separation */
+  padding: 0 140px 140px 140px;
+  /* Ensure minimum viewport space for controls */
+  min-height: 100vh;
 }
 
 /* Mobile controls container */
 .mobile-controls-container {
   @apply absolute inset-0 pointer-events-none;
   z-index: 25;
+  /* Ensure controls don't interfere with game area */
+  padding: 0 16px 16px 16px;
 }
 
 .mobile-controls-container > * {
@@ -221,18 +225,24 @@ body {
   @apply absolute flex items-center justify-center z-30;
   touch-action: none;
   user-select: none;
-  /* Ensure joystick is outside game area with safe margins */
-  margin: 8px;
+  /* Ensure joystick is well separated from game area */
+  margin: 16px;
+  /* Add backdrop to improve visibility */
+  backdrop-filter: blur(4px);
 }
 
 .virtual-joystick--bottom-left {
   bottom: 0;
   left: 0;
+  /* Ensure adequate separation from game area */
+  transform: translateX(-8px) translateY(-8px);
 }
 
 .virtual-joystick--bottom-right {
   bottom: 0;
   right: 0;
+  /* Ensure adequate separation from game area */
+  transform: translateX(8px) translateY(-8px);
 }
 
 .virtual-joystick__base {
@@ -261,18 +271,24 @@ body {
   touch-action: none;
   user-select: none;
   box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.2);
-  /* Ensure fire button is outside game area with safe margins */
-  margin: 8px;
+  /* Ensure fire button is well separated from game area */
+  margin: 16px;
+  /* Add backdrop to improve visibility */
+  backdrop-filter: blur(4px);
 }
 
 .fire-button--bottom-left {
   bottom: 0;
   left: 0;
+  /* Ensure adequate separation from game area */
+  transform: translateX(-8px) translateY(-8px);
 }
 
 .fire-button--bottom-right {
   bottom: 0;
   right: 0;
+  /* Ensure adequate separation from game area */
+  transform: translateX(8px) translateY(-8px);
 }
 
 .fire-button:active,
@@ -616,7 +632,11 @@ body {
 /* Responsive adjustments */
 @media (max-width: 640px) {
   .game-wrapper {
-    padding: 0 100px 100px 100px;
+    padding: 0 120px 120px 120px;
+  }
+
+  .mobile-controls-container {
+    padding: 0 12px 12px 12px;
   }
 
   .game-area {
@@ -626,7 +646,17 @@ body {
 
   .virtual-joystick,
   .fire-button {
-    margin: 4px;
+    margin: 12px;
+  }
+
+  .virtual-joystick--bottom-left,
+  .fire-button--bottom-left {
+    transform: translateX(-4px) translateY(-4px);
+  }
+
+  .virtual-joystick--bottom-right,
+  .fire-button--bottom-right {
+    transform: translateX(4px) translateY(-4px);
   }
 
   .hud {
@@ -648,7 +678,11 @@ body {
 
 @media (min-width: 641px) and (max-width: 1023px) {
   .game-wrapper {
-    padding: 0 110px 110px 110px;
+    padding: 0 130px 130px 130px;
+  }
+
+  .mobile-controls-container {
+    padding: 0 14px 14px 14px;
   }
 
   .game-area {
@@ -658,7 +692,17 @@ body {
 
   .virtual-joystick,
   .fire-button {
-    margin: 6px;
+    margin: 14px;
+  }
+
+  .virtual-joystick--bottom-left,
+  .fire-button--bottom-left {
+    transform: translateX(-6px) translateY(-6px);
+  }
+
+  .virtual-joystick--bottom-right,
+  .fire-button--bottom-right {
+    transform: translateX(6px) translateY(-6px);
   }
 }
 
@@ -709,20 +753,77 @@ button:focus-visible {
 
 /* Safe area adjustments for notched devices */
 @supports (padding: env(safe-area-inset-bottom)) {
+  .game-wrapper {
+    padding-bottom: max(140px, calc(140px + env(safe-area-inset-bottom)));
+    padding-left: max(140px, calc(140px + env(safe-area-inset-left)));
+    padding-right: max(140px, calc(140px + env(safe-area-inset-right)));
+  }
+
   .virtual-joystick--bottom-left,
   .virtual-joystick--bottom-right,
   .fire-button--bottom-left,
   .fire-button--bottom-right {
-    bottom: env(safe-area-inset-bottom, 8px);
+    bottom: max(16px, env(safe-area-inset-bottom, 16px));
   }
 
   .virtual-joystick--bottom-left,
   .fire-button--bottom-left {
-    left: env(safe-area-inset-left, 8px);
+    left: max(16px, env(safe-area-inset-left, 16px));
   }
 
   .virtual-joystick--bottom-right,
   .fire-button--bottom-right {
-    right: env(safe-area-inset-right, 8px);
+    right: max(16px, env(safe-area-inset-right, 16px));
+  }
+
+  /* Responsive safe area adjustments */
+  @media (max-width: 640px) {
+    .game-wrapper {
+      padding-bottom: max(120px, calc(120px + env(safe-area-inset-bottom)));
+      padding-left: max(120px, calc(120px + env(safe-area-inset-left)));
+      padding-right: max(120px, calc(120px + env(safe-area-inset-right)));
+    }
+
+    .virtual-joystick--bottom-left,
+    .virtual-joystick--bottom-right,
+    .fire-button--bottom-left,
+    .fire-button--bottom-right {
+      bottom: max(12px, env(safe-area-inset-bottom, 12px));
+    }
+
+    .virtual-joystick--bottom-left,
+    .fire-button--bottom-left {
+      left: max(12px, env(safe-area-inset-left, 12px));
+    }
+
+    .virtual-joystick--bottom-right,
+    .fire-button--bottom-right {
+      right: max(12px, env(safe-area-inset-right, 12px));
+    }
+  }
+
+  @media (min-width: 641px) and (max-width: 1023px) {
+    .game-wrapper {
+      padding-bottom: max(130px, calc(130px + env(safe-area-inset-bottom)));
+      padding-left: max(130px, calc(130px + env(safe-area-inset-left)));
+      padding-right: max(130px, calc(130px + env(safe-area-inset-right)));
+    }
+
+    .virtual-joystick--bottom-left,
+    .virtual-joystick--bottom-right,
+    .fire-button--bottom-left,
+    .fire-button--bottom-right {
+      bottom: max(14px, env(safe-area-inset-bottom, 14px));
+    }
+
+    .virtual-joystick--bottom-left,
+    .fire-button--bottom-left {
+      left: max(14px, env(safe-area-inset-left, 14px));
+    }
+
+    .virtual-joystick--bottom-right,
+    .fire-button--bottom-right {
+      right: max(14px, env(safe-area-inset-right, 14px));
+    }
   }
 }
