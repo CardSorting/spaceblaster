@@ -44,6 +44,16 @@ export default function ArcadeGame() {
     gameOver,
   } = useGameState()
 
+  // Initialize stars (client-side only to avoid hydration mismatch)
+  useEffect(() => {
+    const starData = Array.from({ length: 50 }).map(() => ({
+      left: `${Math.random() * 100}%`,
+      top: `${Math.random() * 100}%`,
+      animationDelay: `${Math.random() * 2}s`,
+    }))
+    setStars(starData)
+  }, [])
+
   // Detect mobile device
   useEffect(() => {
     const checkMobile = () => {
@@ -352,14 +362,14 @@ export default function ArcadeGame() {
         >
           {/* Starfield Background */}
           <div className="starfield">
-            {Array.from({ length: 50 }).map((_, i) => (
+            {stars.map((star, i) => (
               <div
                 key={i}
                 className="star"
                 style={{
-                  left: `${Math.random() * 100}%`,
-                  top: `${Math.random() * 100}%`,
-                  animationDelay: `${Math.random() * 2}s`,
+                  left: star.left,
+                  top: star.top,
+                  animationDelay: star.animationDelay,
                 }}
               />
             ))}
