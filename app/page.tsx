@@ -355,10 +355,6 @@ export default function ArcadeGame() {
         <div
           ref={gameAreaRef}
           className="game-area"
-          style={{
-            width: config.dimensions.width,
-            height: config.dimensions.height,
-          }}
         >
           {/* Starfield Background */}
           <div className="starfield">

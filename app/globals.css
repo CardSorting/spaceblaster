@@ -80,10 +80,14 @@ body {
 /* Game wrapper for proper control positioning */
 .game-wrapper {
   @apply relative;
-  /* Add padding to accommodate controls with better separation */
-  padding: 0 140px 140px 140px;
+  /* Add symmetric padding to accommodate controls while keeping game centered */
+  padding: 140px;
   /* Ensure minimum viewport space for controls */
   min-height: 100vh;
+  /* Center the game area within the wrapper */
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Mobile controls container */
@@ -632,11 +636,11 @@ body {
 /* Responsive adjustments */
 @media (max-width: 640px) {
   .game-wrapper {
-    padding: 0 120px 120px 120px;
+    padding: 80px;
   }
 
   .mobile-controls-container {
-    padding: 0 12px 12px 12px;
+    padding: 0 8px 8px 8px;
   }
 
   .game-area {
@@ -646,17 +650,17 @@ body {
 
   .virtual-joystick,
   .fire-button {
-    margin: 12px;
+    margin: 8px;
   }
 
   .virtual-joystick--bottom-left,
   .fire-button--bottom-left {
-    transform: translateX(-4px) translateY(-4px);
+    transform: translateX(0px) translateY(0px);
   }
 
   .virtual-joystick--bottom-right,
   .fire-button--bottom-right {
-    transform: translateX(4px) translateY(-4px);
+    transform: translateX(0px) translateY(0px);
   }
 
   .hud {
@@ -678,7 +682,7 @@ body {
 
 @media (min-width: 641px) and (max-width: 1023px) {
   .game-wrapper {
-    padding: 0 130px 130px 130px;
+    padding: 130px;
   }
 
   .mobile-controls-container {
