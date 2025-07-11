@@ -1,0 +1,728 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Design tokens as CSS custom properties */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
+  --spacing-3xl: 4rem;
+
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.875rem;
+  --font-size-4xl: 2.25rem;
+  --font-size-5xl: 3rem;
+
+  --touch-target-min: 2.75rem;
+  --touch-target-comfortable: 3rem;
+  --touch-target-large: 3.5rem;
+
+  --animation-fast: 150ms;
+  --animation-normal: 250ms;
+  --animation-slow: 350ms;
+  --animation-easing: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Game-specific colors */
+  --color-game-bg: linear-gradient(180deg, #581c87 0%, #1e3a8a 50%, #000000 100%);
+  --color-player: linear-gradient(180deg, #22d3ee 0%, #67e8f9 100%);
+  --color-bullet: #fde047;
+  --color-enemy-basic: #ef4444;
+  --color-enemy-fast: #f97316;
+  --color-enemy-tank: #7f1d1d;
+  --color-hud-bg: rgba(0, 0, 0, 0.8);
+  --color-menu-overlay: rgba(0, 0, 0, 0.9);
+}
+
+/* Base styles */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  /* Prevent zoom on iOS */
+  -webkit-text-size-adjust: 100%;
+  /* Smooth scrolling */
+  scroll-behavior: smooth;
+}
+
+body {
+  /* Prevent overscroll bounce on iOS */
+  overscroll-behavior: none;
+  /* Prevent text selection during gameplay */
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  /* Optimize for touch */
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Game container */
+.game-container {
+  @apply flex flex-col items-center justify-center min-h-screen bg-black text-white;
+  /* Safe area support for notched devices */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  /* Prevent scrolling */
+  overflow: hidden;
+  /* Hardware acceleration */
+  transform: translateZ(0);
+}
+
+/* Game wrapper for proper control positioning */
+.game-wrapper {
+  @apply relative;
+  /* Add padding to accommodate controls */
+  padding: 0 120px 120px 120px;
+}
+
+/* Mobile controls container */
+.mobile-controls-container {
+  @apply absolute inset-0 pointer-events-none;
+  z-index: 25;
+}
+
+.mobile-controls-container > * {
+  pointer-events: auto;
+}
+
+/* Game area */
+.game-area {
+  @apply relative border-2 border-cyan-400 overflow-hidden;
+  background: var(--color-game-bg);
+  /* Hardware acceleration for smooth animations */
+  transform: translateZ(0);
+  will-change: transform;
+  /* Touch action for better gesture handling */
+  touch-action: none;
+}
+
+/* Starfield background */
+.starfield {
+  @apply absolute inset-0 pointer-events-none;
+}
+
+.star {
+  @apply absolute w-1 h-1 bg-white rounded-full;
+  animation: twinkle 2s infinite ease-in-out;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Game objects */
+.player {
+  @apply absolute;
+  background: var(--color-player);
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+  /* Smooth movement */
+  transition: transform var(--animation-fast) var(--animation-easing);
+  will-change: transform;
+}
+
+.bullet {
+  @apply absolute rounded-full;
+  background: var(--color-bullet);
+  box-shadow: 0 0 8px var(--color-bullet);
+  will-change: transform;
+}
+
+.enemy {
+  @apply absolute rounded;
+  clip-path: polygon(50% 100%, 0% 0%, 100% 0%);
+  will-change: transform;
+}
+
+.enemy--basic {
+  background: var(--color-enemy-basic);
+}
+
+.enemy--fast {
+  background: var(--color-enemy-fast);
+}
+
+.enemy--tank {
+  background: var(--color-enemy-tank);
+}
+
+/* HUD Styles */
+.hud {
+  @apply absolute top-0 left-0 right-0 p-4 z-10;
+  background: var(--color-hud-bg);
+  backdrop-filter: blur(8px);
+}
+
+.hud__top {
+  @apply flex justify-between items-center mb-2;
+}
+
+.hud__score,
+.hud__level {
+  @apply flex flex-col items-center;
+}
+
+.hud__label {
+  @apply text-xs text-gray-300 uppercase tracking-wide;
+  font-size: var(--font-size-xs);
+}
+
+.hud__value {
+  @apply text-lg font-bold text-cyan-400;
+  font-size: var(--font-size-lg);
+  font-family: "Courier New", monospace;
+}
+
+.hud__pause-btn {
+  @apply flex items-center justify-center bg-gray-700 hover:bg-gray-600 text-white rounded-full transition-colors;
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
+  font-size: var(--font-size-lg);
+}
+
+.hud__lives {
+  @apply flex items-center justify-center gap-2;
+}
+
+.hud__lives-container {
+  @apply flex gap-1;
+}
+
+.hud__life {
+  @apply w-4 h-4;
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+  transition: all var(--animation-normal) var(--animation-easing);
+}
+
+.hud__life--active {
+  background: var(--color-player);
+}
+
+.hud__life--inactive {
+  @apply bg-gray-600;
+}
+
+/* Virtual Joystick */
+.virtual-joystick {
+  @apply absolute flex items-center justify-center z-30;
+  touch-action: none;
+  user-select: none;
+  /* Ensure joystick is outside game area with safe margins */
+  margin: 8px;
+}
+
+.virtual-joystick--bottom-left {
+  bottom: 0;
+  left: 0;
+}
+
+.virtual-joystick--bottom-right {
+  bottom: 0;
+  right: 0;
+}
+
+.virtual-joystick__base {
+  @apply absolute w-full h-full rounded-full border-2 border-cyan-400/50 bg-black/60;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 2px rgba(34, 211, 238, 0.2);
+}
+
+.virtual-joystick__knob {
+  @apply absolute rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 border-2 border-white/30;
+  transition: transform 0.1s ease-out;
+  box-shadow: 0 2px 8px rgba(34, 211, 238, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.3);
+  z-index: 1;
+}
+
+.virtual-joystick__force-indicator {
+  @apply absolute w-full h-full rounded-full border-2 border-cyan-400/70;
+  transition: all 0.1s ease-out;
+  animation: pulse-ring 1s ease-out infinite;
+  z-index: 0;
+}
+
+/* Fire Button */
+.fire-button {
+  @apply absolute flex flex-col items-center justify-center rounded-full border-2 border-red-400/50 bg-gradient-to-br from-red-500 to-orange-600 text-white font-bold transition-all duration-150 z-30;
+  touch-action: none;
+  user-select: none;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.2);
+  /* Ensure fire button is outside game area with safe margins */
+  margin: 8px;
+}
+
+.fire-button--bottom-left {
+  bottom: 0;
+  left: 0;
+}
+
+.fire-button--bottom-right {
+  bottom: 0;
+  right: 0;
+}
+
+.fire-button:active,
+.fire-button--pressed {
+  transform: scale(0.95);
+  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.2);
+}
+
+.fire-button__icon {
+  @apply text-lg mb-1;
+}
+
+.fire-button__ripple {
+  @apply absolute inset-0 rounded-full bg-white/20 opacity-0 transition-opacity duration-150;
+}
+
+.fire-button--pressed .fire-button__ripple {
+  @apply opacity-100;
+  animation: ripple 0.3s ease-out;
+}
+
+@keyframes ripple {
+  0% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.2);
+    opacity: 0;
+  }
+}
+
+/* Split Screen Controls */
+.split-screen-controls {
+  @apply absolute inset-0 flex z-20;
+  touch-action: none;
+}
+
+.split-screen-controls__movement,
+.split-screen-controls__fire {
+  @apply flex-1 flex items-center justify-center relative;
+  touch-action: none;
+}
+
+.split-screen-controls__movement {
+  @apply bg-blue-500/10 border-r border-cyan-400/30;
+}
+
+.split-screen-controls__fire {
+  @apply bg-red-500/10;
+}
+
+.split-screen-controls__label {
+  @apply flex flex-col items-center text-white/70 pointer-events-none;
+}
+
+.split-screen-controls__arrows {
+  @apply text-2xl font-bold mt-2;
+}
+
+.split-screen-controls__icon {
+  @apply text-2xl mt-2;
+}
+
+/* Gesture Controls */
+.gesture-controls {
+  @apply absolute inset-0 z-20;
+  touch-action: none;
+}
+
+.gesture-controls__instructions {
+  @apply absolute top-4 left-4 right-4 flex justify-between text-sm text-white/70 pointer-events-none;
+}
+
+.gesture-controls__zones {
+  @apply absolute bottom-4 left-4 right-4 flex h-16 rounded-lg overflow-hidden border border-cyan-400/30;
+}
+
+.gesture-controls__zone {
+  @apply flex-1 flex items-center justify-center text-white/50 font-bold pointer-events-none;
+}
+
+.gesture-controls__zone--left {
+  @apply bg-blue-500/10;
+}
+
+.gesture-controls__zone--center {
+  @apply bg-red-500/10 border-x border-cyan-400/30;
+}
+
+.gesture-controls__zone--right {
+  @apply bg-blue-500/10;
+}
+
+/* Control Settings Panel */
+.control-settings-panel {
+  @apply absolute inset-0 flex items-center justify-center bg-black/90 backdrop-blur-sm z-30;
+}
+
+.control-settings-panel__content {
+  @apply bg-gray-900 rounded-lg p-6 max-w-md w-full mx-4;
+  max-height: 80vh;
+  overflow-y: auto;
+  border: 1px solid rgba(34, 211, 238, 0.3);
+}
+
+.control-settings-panel__title {
+  @apply text-2xl font-bold text-cyan-400 mb-6 text-center;
+}
+
+.control-settings-panel__section {
+  @apply mb-6;
+}
+
+.control-settings-panel__section h3 {
+  @apply text-lg font-semibold text-white mb-3;
+}
+
+.control-settings-panel__options {
+  @apply space-y-3;
+}
+
+.control-settings-panel__option {
+  @apply flex items-start gap-3 p-3 rounded-lg border border-gray-700 hover:border-cyan-400/50 cursor-pointer transition-colors;
+}
+
+.control-settings-panel__option input[type="radio"] {
+  @apply mt-1;
+}
+
+.control-settings-panel__option-content {
+  @apply flex flex-col;
+}
+
+.control-settings-panel__option-title {
+  @apply font-semibold text-white;
+}
+
+.control-settings-panel__option-description {
+  @apply text-sm text-gray-400 mt-1;
+}
+
+.control-settings-panel__size-options {
+  @apply flex gap-2;
+}
+
+.control-settings-panel__size-btn {
+  @apply px-4 py-2 rounded-lg border border-gray-600 text-white hover:border-cyan-400 transition-colors capitalize;
+}
+
+.control-settings-panel__size-btn--active {
+  @apply border-cyan-400 bg-cyan-400/20;
+}
+
+.control-settings-panel__slider {
+  @apply w-full;
+}
+
+.control-settings-panel__checkbox {
+  @apply flex items-center gap-2 mb-3 cursor-pointer;
+}
+
+.control-settings-panel__subsection {
+  @apply ml-6 mt-2 space-y-2;
+}
+
+.control-settings-panel__actions {
+  @apply flex justify-center pt-4 border-t border-gray-700;
+}
+
+.control-settings-panel__close-btn {
+  @apply bg-cyan-600 hover:bg-cyan-700 px-8;
+}
+
+/* Menu Screen */
+.menu-screen {
+  @apply absolute inset-0 flex items-center justify-center z-20;
+  background: var(--color-menu-overlay);
+  backdrop-filter: blur(12px);
+}
+
+.menu-screen__content {
+  @apply text-center px-6 max-w-sm w-full;
+}
+
+.menu-screen__title {
+  @apply mb-4;
+}
+
+.menu-screen__title-main {
+  @apply block text-5xl font-bold text-cyan-400 mb-2;
+  font-family: "Courier New", monospace;
+  text-shadow: 0 0 20px rgba(34, 211, 238, 0.5);
+  animation: glow 2s ease-in-out infinite alternate;
+}
+
+.menu-screen__title-sub {
+  @apply block text-3xl font-bold text-purple-400;
+  font-family: "Courier New", monospace;
+  text-shadow: 0 0 15px rgba(168, 85, 247, 0.5);
+}
+
+@keyframes glow {
+  from {
+    text-shadow: 0 0 20px rgba(34, 211, 238, 0.5);
+  }
+  to {
+    text-shadow: 0 0 30px rgba(34, 211, 238, 0.8), 0 0 40px rgba(34, 211, 238, 0.3);
+  }
+}
+
+.menu-screen__subtitle {
+  @apply text-lg text-gray-300 mb-8;
+  font-size: var(--font-size-lg);
+}
+
+.menu-screen__start-btn {
+  @apply relative mb-6 bg-gradient-to-r from-cyan-500 to-purple-500 hover:from-cyan-400 hover:to-purple-400 text-white font-bold py-4 px-8 rounded-lg transition-all duration-300 transform hover:scale-105;
+  min-height: var(--touch-target-comfortable);
+  box-shadow: 0 4px 15px rgba(34, 211, 238, 0.3);
+}
+
+.menu-screen__start-btn:hover {
+  box-shadow: 0 6px 20px rgba(34, 211, 238, 0.4);
+}
+
+.menu-screen__start-btn-glow {
+  @apply absolute inset-0 rounded-lg opacity-0 transition-opacity duration-300;
+  background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+}
+
+.menu-screen__start-btn:hover .menu-screen__start-btn-glow {
+  @apply opacity-100;
+}
+
+.menu-screen__controls-btn {
+  @apply mb-4 bg-gray-700 hover:bg-gray-600 text-white;
+  min-height: var(--touch-target-comfortable);
+}
+
+.menu-screen__high-score {
+  @apply flex flex-col items-center mb-6 p-4 bg-yellow-900/20 rounded-lg border border-yellow-500/30;
+}
+
+.menu-screen__high-score-label {
+  @apply text-sm text-yellow-300 uppercase tracking-wide;
+  font-size: var(--font-size-sm);
+}
+
+.menu-screen__high-score-value {
+  @apply text-2xl font-bold text-yellow-400;
+  font-family: "Courier New", monospace;
+  font-size: var(--font-size-2xl);
+}
+
+.menu-screen__controls {
+  @apply grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-gray-400;
+}
+
+.menu-screen__control-group h3 {
+  @apply text-cyan-400 font-semibold mb-2;
+}
+
+.menu-screen__control-group p {
+  @apply mb-1;
+}
+
+/* Game Over Screen */
+.game-over-screen {
+  @apply absolute inset-0 flex items-center justify-center z-20;
+  background: var(--color-menu-overlay);
+  backdrop-filter: blur(12px);
+}
+
+.game-over-screen__content {
+  @apply text-center px-6 max-w-sm w-full;
+}
+
+.game-over-screen__title {
+  @apply text-4xl font-bold text-red-400 mb-6;
+  font-family: "Courier New", monospace;
+  text-shadow: 0 0 15px rgba(239, 68, 68, 0.5);
+  animation: pulse 1s ease-in-out infinite alternate;
+}
+
+.game-over-screen__score-section {
+  @apply mb-8;
+}
+
+.game-over-screen__final-score {
+  @apply flex flex-col items-center mb-4 p-4 bg-gray-800/50 rounded-lg;
+}
+
+.game-over-screen__score-label {
+  @apply text-sm text-gray-300 uppercase tracking-wide mb-1;
+}
+
+.game-over-screen__score-value {
+  @apply text-3xl font-bold text-white;
+  font-family: "Courier New", monospace;
+}
+
+.game-over-screen__new-record {
+  @apply text-lg font-bold text-yellow-400 mb-4 animate-bounce;
+}
+
+.game-over-screen__high-score {
+  @apply text-gray-400;
+}
+
+.game-over-screen__actions {
+  @apply space-y-3;
+}
+
+.game-over-screen__play-again-btn {
+  @apply w-full bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-400 hover:to-blue-400;
+  min-height: var(--touch-target-comfortable);
+}
+
+.game-over-screen__menu-btn {
+  @apply w-full border-gray-600 text-gray-300 hover:bg-gray-700;
+  min-height: var(--touch-target-comfortable);
+}
+
+/* Enhanced visual separation */
+.virtual-joystick__base::before {
+  content: "";
+  @apply absolute inset-0 rounded-full;
+  background: radial-gradient(circle at center, transparent 60%, rgba(34, 211, 238, 0.1) 100%);
+  z-index: -1;
+}
+
+.fire-button::before {
+  content: "";
+  @apply absolute inset-0 rounded-full;
+  background: radial-gradient(circle at center, transparent 60%, rgba(239, 68, 68, 0.1) 100%);
+  z-index: -1;
+  transform: scale(1.2);
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .game-wrapper {
+    padding: 0 100px 100px 100px;
+  }
+
+  .game-area {
+    width: 320px;
+    height: 568px;
+  }
+
+  .virtual-joystick,
+  .fire-button {
+    margin: 4px;
+  }
+
+  .hud {
+    @apply p-3;
+  }
+
+  .hud__value {
+    font-size: var(--font-size-base);
+  }
+
+  .menu-screen__title-main {
+    font-size: var(--font-size-4xl);
+  }
+
+  .menu-screen__title-sub {
+    font-size: var(--font-size-2xl);
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1023px) {
+  .game-wrapper {
+    padding: 0 110px 110px 110px;
+  }
+
+  .game-area {
+    width: 400px;
+    height: 600px;
+  }
+
+  .virtual-joystick,
+  .fire-button {
+    margin: 6px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .game-wrapper {
+    padding: 0;
+  }
+
+  .game-area {
+    width: 480px;
+    height: 720px;
+  }
+
+  .mobile-controls-container {
+    @apply hidden;
+  }
+}
+
+/* Accessibility improvements */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .game-area {
+    @apply border-white;
+  }
+
+  .hud {
+    @apply bg-black;
+  }
+
+  .menu-screen,
+  .game-over-screen {
+    @apply bg-black;
+  }
+}
+
+/* Focus styles for keyboard navigation */
+button:focus-visible {
+  @apply outline-2 outline-cyan-400 outline-offset-2;
+}
+
+/* Safe area adjustments for notched devices */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .virtual-joystick--bottom-left,
+  .virtual-joystick--bottom-right,
+  .fire-button--bottom-left,
+  .fire-button--bottom-right {
+    bottom: env(safe-area-inset-bottom, 8px);
+  }
+
+  .virtual-joystick--bottom-left,
+  .fire-button--bottom-left {
+    left: env(safe-area-inset-left, 8px);
+  }
+
+  .virtual-joystick--bottom-right,
+  .fire-button--bottom-right {
+    right: env(safe-area-inset-right, 8px);
+  }
+}
