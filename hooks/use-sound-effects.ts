@@ -7,7 +7,7 @@ export function useSoundEffects() {
   useEffect(() => {
     // Initialize sound system on first user interaction
     const handleFirstInteraction = async () => {
-      if (!isInitialized.current) {
+      if (!isInitialized.current && soundManager) {
         await soundManager.ensureInitialized();
         isInitialized.current = true;
         // Remove listeners after first interaction
@@ -29,39 +29,57 @@ export function useSoundEffects() {
   }, []);
 
   const playFireSound = useCallback(async () => {
-    await soundManager.playSound('fire', 0.7);
+    if (soundManager) {
+      await soundManager.playSound('fire', 0.7);
+    }
   }, []);
 
   const playCollisionSound = useCallback(async () => {
-    await soundManager.playSound('collision', 0.8);
+    if (soundManager) {
+      await soundManager.playSound('collision', 0.8);
+    }
   }, []);
 
   const playPowerUpSound = useCallback(async () => {
-    await soundManager.playSound('powerup', 0.6);
+    if (soundManager) {
+      await soundManager.playSound('powerup', 0.6);
+    }
   }, []);
 
   const playThemeMusic = useCallback(async () => {
-    await soundManager.playTheme();
+    if (soundManager) {
+      await soundManager.playTheme();
+    }
   }, []);
 
   const stopThemeMusic = useCallback(() => {
-    soundManager.stopTheme();
+    if (soundManager) {
+      soundManager.stopTheme();
+    }
   }, []);
 
   const setMasterVolume = useCallback((volume: number) => {
-    soundManager.setMasterVolume(volume);
+    if (soundManager) {
+      soundManager.setMasterVolume(volume);
+    }
   }, []);
 
   const setThemeVolume = useCallback((volume: number) => {
-    soundManager.setThemeVolume(volume);
+    if (soundManager) {
+      soundManager.setThemeVolume(volume);
+    }
   }, []);
 
   const mute = useCallback(() => {
-    soundManager.mute();
+    if (soundManager) {
+      soundManager.mute();
+    }
   }, []);
 
   const unmute = useCallback(() => {
-    soundManager.unmute();
+    if (soundManager) {
+      soundManager.unmute();
+    }
   }, []);
 
   return {

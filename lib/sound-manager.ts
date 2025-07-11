@@ -7,11 +7,19 @@ export class SoundManager {
   private themeGain: GainNode | null = null;
 
   constructor() {
-    this.init();
+    // Don't initialize on server-side
+    if (typeof window !== 'undefined') {
+      this.init();
+    }
   }
 
   private async init() {
     try {
+      // Check if we're in a browser environment
+      if (typeof window === 'undefined') {
+        return;
+      }
+      
       // Create audio context
       this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
       
@@ -216,5 +224,5 @@ export class SoundManager {
   }
 }
 
-// Create singleton instance
-export const soundManager = new SoundManager();
+// Create singleton instance (client-side only)
+export const soundManager = typeof window !== 'undefined' ? new SoundManager() : null;
