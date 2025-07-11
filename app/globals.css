@@ -75,6 +75,9 @@ body {
   overflow: hidden;
   /* Hardware acceleration */
   transform: translateZ(0);
+  /* Move entire game up by 10% to avoid mobile navigation bar */
+  position: relative;
+  top: -10vh;
 }
 
 /* Game wrapper for proper control positioning */
@@ -236,17 +239,17 @@ body {
 }
 
 .virtual-joystick--bottom-left {
-  bottom: 0;
-  left: 30%;
-  /* Move closer to center from left edge */
-  transform: translateX(-50%) translateY(-8px);
+  bottom: 20px;
+  left: 240px;
+  /* Position in left padding area */
+  transform: none;
 }
 
 .virtual-joystick--bottom-right {
-  bottom: 0;
-  right: 30%;
-  /* Move closer to center from right edge */
-  transform: translateX(50%) translateY(-8px);
+  bottom: 20px;
+  right: 240px;
+  /* Position in right padding area */
+  transform: none;
 }
 
 .virtual-joystick__base {
@@ -282,17 +285,17 @@ body {
 }
 
 .fire-button--bottom-left {
-  bottom: 0;
-  left: 30%;
-  /* Move closer to center from left edge */
-  transform: translateX(-50%) translateY(-8px);
+  bottom: 20px;
+  left: 240px;
+  /* Position in left padding area */
+  transform: none;
 }
 
 .fire-button--bottom-right {
-  bottom: 0;
-  right: 30%;
-  /* Move closer to center from right edge */
-  transform: translateX(50%) translateY(-8px);
+  bottom: 20px;
+  right: 240px;
+  /* Position in right padding area */
+  transform: none;
 }
 
 .fire-button:active,
@@ -655,14 +658,16 @@ body {
 
   .virtual-joystick--bottom-left,
   .fire-button--bottom-left {
-    left: 25%;
-    transform: translateX(-50%) translateY(0px);
+    left: 160px;
+    bottom: 15px;
+    transform: none;
   }
 
   .virtual-joystick--bottom-right,
   .fire-button--bottom-right {
-    right: 25%;
-    transform: translateX(50%) translateY(0px);
+    right: 160px;
+    bottom: 15px;
+    transform: none;
   }
 
   .hud {
@@ -703,14 +708,16 @@ body {
 
   .virtual-joystick--bottom-left,
   .fire-button--bottom-left {
-    left: 28%;
-    transform: translateX(-50%) translateY(-6px);
+    left: 220px;
+    bottom: 15px;
+    transform: none;
   }
 
   .virtual-joystick--bottom-right,
   .fire-button--bottom-right {
-    right: 28%;
-    transform: translateX(50%) translateY(-6px);
+    right: 220px;
+    bottom: 15px;
+    transform: none;
   }
 }
 
@@ -771,17 +778,17 @@ button:focus-visible {
   .virtual-joystick--bottom-right,
   .fire-button--bottom-left,
   .fire-button--bottom-right {
-    bottom: max(16px, env(safe-area-inset-bottom, 16px));
+    bottom: max(20px, env(safe-area-inset-bottom, 20px));
   }
-
+  
   .virtual-joystick--bottom-left,
   .fire-button--bottom-left {
-    left: max(16px, env(safe-area-inset-left, 16px));
+    left: max(240px, env(safe-area-inset-left, 240px));
   }
 
   .virtual-joystick--bottom-right,
   .fire-button--bottom-right {
-    right: max(16px, env(safe-area-inset-right, 16px));
+    right: max(240px, env(safe-area-inset-right, 240px));
   }
 
   /* Responsive safe area adjustments */
@@ -796,17 +803,17 @@ button:focus-visible {
     .virtual-joystick--bottom-right,
     .fire-button--bottom-left,
     .fire-button--bottom-right {
-      bottom: max(12px, env(safe-area-inset-bottom, 12px));
+      bottom: max(10px, env(safe-area-inset-bottom, 10px));
     }
 
     .virtual-joystick--bottom-left,
     .fire-button--bottom-left {
-      left: max(25%, calc(25% + env(safe-area-inset-left, 0px)));
+      left: max(160px, env(safe-area-inset-left, 160px));
     }
 
     .virtual-joystick--bottom-right,
     .fire-button--bottom-right {
-      right: max(25%, calc(25% + env(safe-area-inset-right, 0px)));
+      right: max(160px, env(safe-area-inset-right, 160px));
     }
   }
 
@@ -821,17 +828,17 @@ button:focus-visible {
     .virtual-joystick--bottom-right,
     .fire-button--bottom-left,
     .fire-button--bottom-right {
-      bottom: max(14px, env(safe-area-inset-bottom, 14px));
+      bottom: max(15px, env(safe-area-inset-bottom, 15px));
     }
 
     .virtual-joystick--bottom-left,
     .fire-button--bottom-left {
-      left: max(28%, calc(28% + env(safe-area-inset-left, 0px)));
+      left: max(120px, env(safe-area-inset-left, 120px));
     }
 
     .virtual-joystick--bottom-right,
     .fire-button--bottom-right {
-      right: max(28%, calc(28% + env(safe-area-inset-right, 0px)));
+      right: max(120px, env(safe-area-inset-right, 120px));
     }
   }
 }
